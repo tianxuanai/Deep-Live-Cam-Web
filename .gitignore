@@ -8,6 +8,9 @@ __pycache__/
 *.backup
 tf_env/
 *.png
+!assets/
+!assets/readme/
+!assets/readme/*.png
 *.mp4
 *.mkv
 
@@ -29,3 +32,12 @@ switch_states.json
 install.bat
 /.claude
 *.bat
+
+# Browser demo: machine-specific SSH tunnel and runtime files.
+# Keep the tunnel local because it may contain private hosts, users and ports.
+/start-live-tunnel.sh
+/web_service/web.log
+/web_service/web.pid
+/web_service/.runtime/
+/web_service/test-results/
+/venv312/

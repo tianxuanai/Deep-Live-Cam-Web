@@ -1,416 +1,244 @@
-<h1 align="center">Deep-Live-Cam 2.1.6</h1>
+# Deep Live Cam Web
 
 <p align="center">
-  Real-time face swap and video deepfake with a single click and only a single image.
+  <strong>把本机浏览器摄像头接到本机或私有 GPU 服务器，实时返回换脸画面。</strong><br>
+  Browser camera in. Private inference. Live face-swap frames back.
 </p>
 
 <p align="center">
-<a href="https://trendshift.io/repositories/11395" target="_blank"><img src="https://trendshift.io/api/badge/repositories/11395" alt="hacksider%2FDeep-Live-Cam | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+  <a href="./LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-3b82f6"></a>
+  <img alt="Python 3.11–3.14" src="https://img.shields.io/badge/python-3.11%E2%80%933.14-3776ab">
+  <img alt="FastAPI and WebSocket" src="https://img.shields.io/badge/transport-FastAPI%20%2B%20WebSocket-05998b">
+  <img alt="Validated on RTX 4090" src="https://img.shields.io/badge/validated-RTX%204090-76b900">
 </p>
 
 <p align="center">
-  <img src="media/demo.gif" alt="Demo GIF" width="800">
+  <img src="./assets/readme/web-ui.png" width="100%" alt="Deep Live Cam Web browser interface with source-face upload, camera controls and live output panel">
 </p>
 
-##  Disclaimer
+这是基于 [hacksider/Deep-Live-Cam](https://github.com/hacksider/Deep-Live-Cam) 的浏览器实时体验版。上游项目以桌面程序为主；这个仓库新增 FastAPI、WebSocket、浏览器摄像头前端、自动安装脚本和完整的服务生命周期管理。
 
-This deepfake software is designed to be a productive tool for the AI-generated media industry. It can assist artists in animating custom characters, creating engaging content, and even using models for clothing design.
+摄像头始终由访问者的浏览器调用。模型可以运行在同一台电脑，也可以运行在通过 SSH 隧道访问的私有 GPU 服务器。
 
-We are aware of the potential for unethical applications and are committed to preventative measures. A built-in check prevents the program from processing inappropriate media (nudity, graphic content, sensitive material like war footage, etc.). We will continue to develop this project responsibly, adhering to the law and ethics. We may shut down the project or add watermarks if legally required.
+> [!IMPORTANT]
+> 这是单用户、本机或私有隧道体验服务。它没有登录、会话隔离和限流，请勿监听 `0.0.0.0` 后直接暴露到公网。
 
-- Ethical Use: Users are expected to use this software responsibly and legally. If using a real person's face, obtain their consent and clearly label any output as a deepfake when sharing online.
+## 这个版本增加了什么
 
-- Content Restrictions: The software includes built-in checks to prevent processing inappropriate media, such as nudity, graphic content, or sensitive material.
+- 浏览器直接调用本机摄像头，不要求 GPU 服务器连接摄像头设备。
+- JPEG 帧通过 WebSocket 送往后端，处理结果实时返回浏览器。
+- 一次安装脚本自动创建虚拟环境、安装 Web 依赖并准备模型。
+- 提供启动、停止、重启、状态和动态帧冒烟测试脚本。
+- 自动选择已安装的 ONNX Runtime Provider；可强制要求 CUDA，避免静默回退 CPU。
+- 默认仅监听 `127.0.0.1:8765`，适合本机或标准 SSH 本地端口转发。
 
-- Legal Compliance: We adhere to all relevant laws and ethical guidelines. If legally required, we may shut down the project or add watermarks to the output.
+## 工作方式
 
-- User Responsibility: We are not responsible for end-user actions. Users must ensure their use of the software aligns with ethical standards and legal requirements.
+```mermaid
+flowchart LR
+    A[本机浏览器摄像头] -->|JPEG / WebSocket| B[FastAPI 服务]
+    B --> C[人脸检测]
+    C --> D[inswapper_128]
+    D --> E[JPEG 编码]
+    E -->|WebSocket| F[浏览器实时画面]
+```
 
-By using this software, you agree to these terms and commit to using it in a manner that respects the rights and dignity of others.
+视频帧在内存中处理，Web 服务不会主动把摄像头帧写入服务器磁盘。源人脸保存在当前服务进程内存中，因此同一进程只适合一个可信用户使用。
 
-Users are expected to use this software responsibly and legally. If using a real person's face, obtain their consent and clearly label any output as a deepfake when sharing online. We are not responsible for end-user actions.
+## 两条命令开始体验
 
-## Pre-built Quickstart
+需要：
 
-<p align="center">
-  <a href="https://deeplivecam.net/index.php/quickstart">
-    <img src="https://github.com/user-attachments/assets/fa2cdf79-c933-4b93-844a-b087192261ed" width="100%" alt="Lite / Ultimate Download Banner">
-  </a>
-</p>
-
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/56b61811-3a1e-4672-9b50-cf7f6e8e6852" width="40" alt="Windows">
-  &nbsp;&nbsp;&nbsp;
-  <img src="https://github.com/user-attachments/assets/6538e3a6-c957-431a-b586-2d6abcf534dc" width="34" alt="Mac Silicon">
-  &nbsp;&nbsp;&nbsp;
-  <img src="https://github.com/user-attachments/assets/ad45142e-426c-4364-a2a9-a512670cc62c" width="40" alt="CPU">
-</p>
-
-<p align="center">
-  <strong>Windows • Mac Silicon • CPU • NVIDIA • AMD</strong>
-</p>
-
-<p align="center">
-  Builds optimized for your hardware.
-</p>
-
-<p align="center">
-  <a href="https://deeplivecam.net/index.php/quickstart">
-    <img src="media/Download.png" width="280" alt="Download">
-  </a>
-</p>
-
-> **Ultimate** includes **30+ exclusive features**, performance optimizations, and **priority support**.
-
-Perfect if you want the fastest setup with **zero manual installation**, pre-configured dependencies, and optimized builds for every supported platform.
-
-## TLDR; Live Deepfake in just 3 Clicks
-![easysteps](https://github.com/user-attachments/assets/af825228-852c-411b-b787-ffd9aac72fc6)
-1. Select a face
-2. Select which camera to use
-3. Press live!
-
-## Features & Uses - Everything is in real-time
-
-### Mouth Mask
-
-**Retain your original mouth for accurate movement using Mouth Mask**
-
-<p align="center">
-  <img src="media/ludwig.gif" alt="resizable-gif">
-</p>
-
-### Face Mapping
-
-**Use different faces on multiple subjects simultaneously**
-
-<p align="center">
-  <img src="media/streamers.gif" alt="face_mapping_source">
-</p>
-
-### Your Movie, Your Face
-
-**Watch movies with any face in real-time**
-
-<p align="center">
-  <img src="media/movie.gif" alt="movie">
-</p>
-
-### Live Show
-
-**Run Live shows and performances**
-
-<p align="center">
-  <img src="media/live_show.gif" alt="show">
-</p>
-
-### Memes
-
-**Create Your Most Viral Meme Yet**
-
-<p align="center">
-  <img src="media/meme.gif" alt="show" width="450"> 
-  <br>
-  <sub>Created using Many Faces feature in Deep-Live-Cam</sub>
-</p>
-
-### Omegle
-
-**Surprise people on Omegle**
-
-<p align="center">
-  <video src="https://github.com/user-attachments/assets/2e9b9b82-fa04-4b70-9f56-b1f68e7672d0" width="450" controls></video>
-</p>
-
-## Installation (Manual)
-
-**Please be aware that the installation requires technical skills and is not for beginners. Consider downloading the quickstart version.**
-
-<details>
-<summary>Click to see the process</summary>
-
-### Installation
-
-This is more likely to work on your computer but will be slower as it utilizes the CPU.
-
-**1. Set up Your Platform**
-
--   Python (3.14 recommended; 3.11-3.14 supported)
--   pip
--   git
--   [ffmpeg](https://www.youtube.com/watch?v=OlNWCpFdVMA) - ```iex (irm ffmpeg.tc.ht)```
--   [Visual Studio 2022 Runtimes (Windows)](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
-
-**2. Clone the Repository**
+- Python 3.11–3.14
+- Git
+- `curl` 或 `wget`
+- 现代浏览器
+- 可选 NVIDIA GPU；首次安装会下载体积较大的 CUDA／cuDNN Python 运行依赖
 
 ```bash
-git clone --depth 1 https://github.com/hacksider/Deep-Live-Cam.git
-cd Deep-Live-Cam
+git clone https://github.com/tianxuanai/Deep-Live-Cam-Web.git
+cd Deep-Live-Cam-Web
+
+./web_service/setup-web.sh
+./web_service/start-web.sh
 ```
 
-**3. Download the Models**
+浏览器打开：
 
-1. [GFPGANv1.4](https://huggingface.co/hacksider/deep-live-cam/resolve/main/GFPGANv1.4.onnx)
-2. [inswapper\_128\_fp16.onnx](https://huggingface.co/hacksider/deep-live-cam/resolve/main/inswapper_128_fp16.onnx)
-
-Place these files in the "**models**" folder.
-
-**4. Install Dependencies**
-
-We highly recommend using a `venv` to avoid issues.
-
-
-For Windows:
-```bash
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-```
-For Linux:
-```bash
-# Ensure you use the installed Python 3.14
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
+```text
+http://127.0.0.1:8765
 ```
 
-**For macOS:**
+选择一张正面、清晰、无遮挡的源人脸图片，然后点击“启动摄像头”。浏览器会请求本机摄像头权限。
 
-Apple Silicon (M1 through M5) requires specific setup:
+## 在私有 GPU 服务器上运行
+
+先在 GPU 服务器完成安装并启动服务：
 
 ```bash
-# Install Python 3.14
-brew install python@3.14
-
-# Install tkinter package (required for the GUI)
-brew install python-tk@3.14
-
-# Create and activate virtual environment with Python 3.14
-python3.14 -m venv venv
-source venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
+./web_service/setup-web.sh
+DLC_EXECUTION_PROVIDER=cuda DLC_REQUIRE_ACCELERATOR=1 ./web_service/start-web.sh
 ```
 
-** In case something goes wrong and you need to reinstall the virtual environment **
+在自己的电脑建立标准 SSH 本地端口转发：
 
 ```bash
-# Deactivate the virtual environment
-rm -rf venv
-
-# Reinstall the virtual environment
-python -m venv venv
-source venv/bin/activate
-
-# install the dependencies again
-pip install -r requirements.txt
-
-# gfpgan and basicsrs issue fix
-pip install git+https://github.com/xinntao/BasicSR.git@master
-pip uninstall gfpgan -y
-pip install git+https://github.com/TencentARC/GFPGAN.git@master
+ssh -N -L 8765:127.0.0.1:8765 user@gpu-server
 ```
 
-**Run:** If you don't have a GPU, you can run Deep-Live-Cam using `python run.py`. Note that initial execution will download models (~300MB).
+然后仍然在自己的电脑打开 `http://127.0.0.1:8765`。浏览器会把 `localhost` 视为安全摄像头来源；GPU 服务器地址不需要暴露给浏览器。
 
-### GPU Acceleration
+仓库不会包含任何人的 SSH Host、用户名、跳板机、密钥或私有端口配置。本地隧道脚本已被 `.gitignore` 排除。
 
-**CUDA Execution Provider (Nvidia)**
-
-1. Install [CUDA Toolkit 12.8.0](https://developer.nvidia.com/cuda-12-8-0-download-archive)
-2. Install [cuDNN v8.9.7 for CUDA 12.x](https://developer.nvidia.com/rdp/cudnn-archive) (required for onnxruntime-gpu):
-   - Download cuDNN v8.9.7 for CUDA 12.x
-   - Make sure the cuDNN bin directory is in your system PATH
-3. Install dependencies:
+## 服务管理
 
 ```bash
-pip install -U torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128
-pip uninstall onnxruntime onnxruntime-gpu
-pip install onnxruntime-gpu==1.21.0
+# 查看运行状态和实际 ONNX Provider
+./web_service/status-web.sh
+
+# 重启
+./web_service/restart-web.sh
+
+# 停止
+./web_service/stop-web.sh
 ```
 
-3. Usage:
+常用环境变量：
 
 ```bash
-python run.py --execution-provider cuda
+# 换一个端口
+PORT=8877 ./web_service/start-web.sh
+
+# 指定 NVIDIA GPU
+CUDA_VISIBLE_DEVICES=1 ./web_service/start-web.sh
+
+# 指定 Provider
+DLC_EXECUTION_PROVIDER=cuda ./web_service/start-web.sh
+DLC_EXECUTION_PROVIDER=coreml ./web_service/start-web.sh
+DLC_EXECUTION_PROVIDER=cpu ./web_service/start-web.sh
+
+# CUDA 不可用时直接失败，禁止静默回退 CPU
+DLC_EXECUTION_PROVIDER=cuda DLC_REQUIRE_ACCELERATOR=1 ./web_service/start-web.sh
 ```
 
-**CoreML Execution Provider (Apple Silicon)**
+服务日志位于 `web_service/web.log`。
 
-Apple Silicon (M1 through M5) specific installation:
+## 模型下载受限时
 
-1. Make sure you've completed the macOS setup above using Python 3.14.
-2. No extra install step is needed — `requirements.txt` pulls the official
-   `onnxruntime` build, whose macOS wheels ship the CoreML execution provider.
-   If you previously installed the unmaintained `onnxruntime-silicon` fork,
-   remove it first, as it shadows the real package:
+默认安装脚本会下载 `inswapper_128.onnx`。如果服务器无法直接访问模型站点，可以先自行下载并确认授权，再指定本地文件：
 
 ```bash
-pip uninstall onnxruntime-silicon
-pip install -r requirements.txt
+PYTHON_BIN=/path/to/python3.12 \
+DLC_MODEL_FILE=/path/to/inswapper_128.onnx \
+./web_service/setup-web.sh
 ```
 
-3. Usage:
+模型文件不会提交到此仓库。
+
+## 验证不是“连接成功但画面冻结”
+
+健康检查：
 
 ```bash
-python3.14 run.py --execution-provider coreml
+curl http://127.0.0.1:8765/api/health
 ```
 
-**Important Notes for macOS:**
-- Python 3.11 is the minimum (onnxruntime dropped 3.10); 3.14 is recommended
-- Always run with `python3.14` command not just `python` if you have multiple Python versions installed
-- If you get error about `_tkinter` missing, reinstall the tkinter package: `brew reinstall python-tk@3.14`
-- If you get model loading errors, check that your models are in the correct folder
-- If you encounter conflicts with other Python versions, consider uninstalling them:
-  ```bash
-  # List all installed Python versions
-  brew list | grep python
-
-  # Uninstall conflicting versions if needed
-  brew uninstall --ignore-dependencies python@3.11
-
-  # Keep only Python 3.14
-  brew cleanup
-  ```
-
-**CoreML Execution Provider (Apple Legacy)**
-
-1. Install dependencies:
+动态帧冒烟测试：
 
 ```bash
-pip uninstall onnxruntime onnxruntime-coreml
-pip install onnxruntime-coreml==1.21.0
+.venv/bin/python web_service/smoke-test.py \
+  source.jpg frame-a.jpg frame-b.jpg
 ```
 
-2. Usage:
+测试会：
+
+1. 上传源人脸；
+2. 通过 WebSocket 发送两张不同目标帧；
+3. 验证两次返回都是可解码 JPEG；
+4. 验证两次输出 SHA-256 不同。
+
+### 发布版本验收记录
+
+当前 Web 版本已经在以下环境完成一次干净安装和端到端验收：
+
+- Ubuntu Linux
+- 全新 Python 3.12 虚拟环境
+- NVIDIA RTX 4090
+- 实际 `CUDAExecutionProvider`
+- GPU 显存占用可见
+- 两张动态输入帧返回不同结果
+- 启动、停止、重启和端口释放通过
+- 上游单元测试 `3 passed`
+
+这是一份发布验收记录，不是跨硬件性能承诺。CoreML、OpenVINO、DirectML 和 CPU 会在对应 Provider 已安装时被服务选择，但尚未做与 RTX 4090 同等级的端到端验收。
+
+## 它能换什么，不能换什么
+
+当前模型主要替换脸内区的身份特征，例如眼睛、眉毛、鼻子、嘴和部分皮肤纹理。
+
+它不会完整替换：
+
+- 头发与发际线
+- 眼镜
+- 头骨轮廓与耳朵
+- 脖子、衣服和身体
+- 背景
+
+如果目标是整头替换、完整数字分身或让一张肖像整体动起来，需要评估整头生成或肖像重演路线，而不是继续调高锐度。
+
+## 常见问题
+
+### `Address already in use`
+
+已有程序占用 8765 时，可以停止旧服务，或使用其他端口：
 
 ```bash
-python run.py --execution-provider coreml
+PORT=8877 ./web_service/start-web.sh
 ```
 
-**DirectML Execution Provider (Windows)**
+SSH 隧道两端也要使用同一个新端口。
 
-1. Install dependencies:
+### 健康接口显示 CPU
+
+强制 CUDA 验收：
 
 ```bash
-pip uninstall onnxruntime onnxruntime-directml
-pip install onnxruntime-directml==1.21.0
+DLC_EXECUTION_PROVIDER=cuda DLC_REQUIRE_ACCELERATOR=1 ./web_service/restart-web.sh
 ```
 
-2. Usage:
+若 CUDA Provider 不可用或实际回退，服务会拒绝启动。查看 `web_service/web.log` 获取缺失依赖信息。
 
-```bash
-python run.py --execution-provider directml
+### 页面已连接，但画面不变化
+
+运行动态帧冒烟测试。它会检查两张不同输入帧是否返回不同哈希，避免只根据 WebSocket 已连接状态判断成功。
+
+## 项目结构
+
+```text
+web_service/
+├── app.py               # FastAPI、源人脸上传、WebSocket 推理
+├── index.html           # 浏览器摄像头界面
+├── setup-web.sh         # 首次安装
+├── start-web.sh         # 后台启动与健康检查
+├── stop-web.sh          # 安全停止受管进程
+├── restart-web.sh       # 重启
+├── status-web.sh        # 状态与实际 Provider
+├── run-web.sh           # uvicorn 入口
+└── smoke-test.py        # 动态帧冒烟测试
 ```
 
-**OpenVINO™ Execution Provider (Intel)**
+上游桌面版代码仍保留在仓库中，可以继续参考 `run.py` 与 `modules/`。本 README 以这个仓库新增的浏览器实时体验为主。
 
-1. Install dependencies:
+## 安全、授权与使用边界
 
-```bash
-pip uninstall onnxruntime onnxruntime-openvino
-pip install onnxruntime-openvino==1.21.0
-```
+- 只使用本人或已经获得明确授权的人脸素材。
+- 公开发布时清楚标注 AI 生成／换脸内容，并遵守平台规则与当地法律。
+- 当前 Web 服务没有身份验证、会话隔离、审计和限流，不适合直接公网部署。
+- 项目代码沿用上游 [AGPL-3.0](./LICENSE)。
+- InsightFace 代码许可与预训练模型许可不是一回事。模型不随仓库分发；使用前请自行确认模型提供方的授权范围，尤其不要默认用于商业项目。
 
-2. Usage:
+## 上游项目
 
-```bash
-python run.py --execution-provider openvino
-```
-</details>
+本仓库建立在 [hacksider/Deep-Live-Cam](https://github.com/hacksider/Deep-Live-Cam) 之上。感谢上游维护者以及 InsightFace、ONNX Runtime、FastAPI 等项目。
 
-## Usage
-
-**1. Image/Video Mode**
-
--   Execute `python run.py`.
--   Choose a source face image and a target image/video.
--   Click "Start".
--   The output will be saved in a directory named after the target video.
-
-**2. Webcam Mode**
-
--   Execute `python run.py`.
--   Select a source face image.
--   Click "Live".
--   Wait for the preview to appear (10-30 seconds).
--   Use a screen capture tool like OBS to stream.
--   To change the face, select a new source image.
-
-## Download all models in this huggingface link
-- [**Download models here**](https://huggingface.co/hacksider/deep-live-cam/tree/main)
-
-## Command Line Arguments (Unmaintained)
-
-```
-options:
-  -h, --help                                               show this help message and exit
-  -s SOURCE_PATH, --source SOURCE_PATH                     select a source image
-  -t TARGET_PATH, --target TARGET_PATH                     select a target image or video
-  -o OUTPUT_PATH, --output OUTPUT_PATH                     select output file or directory
-  --frame-processor FRAME_PROCESSOR [FRAME_PROCESSOR ...]  frame processors (choices: face_swapper, face_enhancer, ...)
-  --keep-fps                                               keep original fps
-  --keep-audio                                             keep original audio
-  --keep-frames                                            keep temporary frames
-  --many-faces                                             process every face
-  --map-faces                                              map source target faces
-  --mouth-mask                                             mask the mouth region
-  --video-encoder {libx264,libx265,libvpx-vp9}             adjust output video encoder
-  --video-quality [0-51]                                   adjust output video quality
-  --live-mirror                                            the live camera display as you see it in the front-facing camera frame
-  --live-resizable                                         the live camera frame is resizable
-  --max-memory MAX_MEMORY                                  maximum amount of RAM in GB
-  --execution-provider {cpu} [{cpu} ...]                   available execution provider (choices: cpu, ...)
-  --execution-threads EXECUTION_THREADS                    number of execution threads
-  -v, --version                                            show program's version number and exit
-```
-
-Looking for a CLI mode? Using the -s/--source argument will make the run program in cli mode.
-
-## Press
-
- - [**Ars Technica**](https://arstechnica.com/information-technology/2024/08/new-ai-tool-enables-real-time-face-swapping-on-webcams-raising-fraud-concerns/) - *"Deep-Live-Cam goes viral, allowing anyone to become a digital doppelganger"*
- - [**Yahoo!**](https://www.yahoo.com/tech/ok-viral-ai-live-stream-080041056.html) - *"OK, this viral AI live stream software is truly terrifying"*
- - [**CNN Brasil**](https://www.cnnbrasil.com.br/tecnologia/ia-consegue-clonar-rostos-na-webcam-entenda-funcionamento/) - *"AI can clone faces on webcam; understand how it works"*
- - [**Bloomberg Technoz**](https://www.bloombergtechnoz.com/detail-news/71032/kenalan-dengan-teknologi-deep-live-cam-bisa-jadi-alat-menipu) - *"Get to know Deep Live Cam technology, it can be used as a tool for deception."*
- - [**TrendMicro**](https://www.trendmicro.com/vinfo/gb/security/news/cyber-attacks/ai-vs-ai-deepfakes-and-ekyc) - *"AI vs AI: DeepFakes and eKYC"*
- - [**PetaPixel**](https://petapixel.com/2024/08/14/deep-live-cam-deepfake-ai-tool-lets-you-become-anyone-in-a-video-call-with-single-photo-mark-zuckerberg-jd-vance-elon-musk/) - *"Deepfake AI Tool Lets You Become Anyone in a Video Call With Single Photo"*
- - [**SomeOrdinaryGamers**](https://www.youtube.com/watch?time_continue=1074&v=py4Tc-Y8BcY) - *"That's Crazy, Oh God. That's Fucking Freaky Dude... That's So Wild Dude"*
- - [**IShowSpeed**](https://www.youtube.com/live/mFsCe7AIxq8?feature=shared&t=2686) - *"Alright look look look, now look chat, we can do any face we want to look like chat"*
- - [**TechLinked (Linus Tech Tips)**](https://www.youtube.com/watch?v=wnCghLjqv3s&t=551s) - *"They do a pretty good job matching poses, expression and even the lighting"*
- - [**IShowSpeed**](https://youtu.be/JbUPRmXRUtE?t=3964) - *"What the F***! Why do I look like Vinny Jr? I look exactly like Vinny Jr!? No, this shit is crazy! Bro This is F*** Crazy!"*
-
-
-## Credits
-
--   [ffmpeg](https://ffmpeg.org/): for making video-related operations easy
--   [Henry](https://github.com/henryruhs): One of the major contributor in this repo
--   [deepinsight](https://github.com/deepinsight): for their [insightface](https://github.com/deepinsight/insightface) project which provided a well-made library and models. Please be reminded that the [use of the model is for non-commercial research purposes only](https://github.com/deepinsight/insightface?tab=readme-ov-file#license).
--   [havok2-htwo](https://github.com/havok2-htwo): for sharing the code for webcam
--   [GosuDRM](https://github.com/GosuDRM): for the open version of roop
--   [pereiraroland26](https://github.com/pereiraroland26): Multiple faces support
--   [vic4key](https://github.com/vic4key): For supporting/contributing to this project
--   [kier007](https://github.com/kier007): for improving the user experience
--   [qitianai](https://github.com/qitianai): for multi-lingual support
--   [laurigates](https://github.com/laurigates): Decoupling stuffs to make everything faster!
--   [maxwbuckley](https://github.com/maxwbuckley): For making the effort to optimize this for mac!
--   and [all developers](https://github.com/hacksider/Deep-Live-Cam/graphs/contributors) behind libraries used in this project.
--   Footnote: Please be informed that the base author of the code is [s0md3v](https://github.com/s0md3v/roop)
--   All the wonderful users who helped make this project go viral by starring the repo ❤️
-
-[![Stargazers](https://reporoster.com/stars/hacksider/Deep-Live-Cam)](https://github.com/hacksider/Deep-Live-Cam/stargazers)
-
-## Contributions
-
-![Alt](https://repobeats.axiom.co/api/embed/fec8e29c45dfdb9c5916f3a7830e1249308d20e1.svg "Repobeats analytics image")
-
-## Stars to the Moon 🚀
-
-<a href="https://star-history.com/#hacksider/deep-live-cam&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=hacksider/deep-live-cam&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=hacksider/deep-live-cam&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=hacksider/deep-live-cam&type=Date" />
- </picture>
-</a>
+浏览器版的详细中文说明见 [WEB_DEMO_ZH.md](./WEB_DEMO_ZH.md)。
