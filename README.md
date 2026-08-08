@@ -13,7 +13,13 @@
 </p>
 
 <p align="center">
-  <img src="./assets/readme/web-ui.png" width="100%" alt="Deep Live Cam Web browser interface with source-face upload, camera controls and live output panel">
+  <a href="./assets/readme/deep-live-cam-web-wanzheng.mov">
+    <img src="./assets/readme/web-ui.png" width="100%" alt="Deep Live Cam Web browser interface with source-face upload, camera controls and live output panel">
+  </a>
+</p>
+
+<p align="center">
+  <a href="./assets/readme/deep-live-cam-web-wanzheng.mov"><strong>▶ 观看完整演示视频（1 分 59 秒）</strong></a>
 </p>
 
 这是基于 [hacksider/Deep-Live-Cam](https://github.com/hacksider/Deep-Live-Cam) 的浏览器实时体验版。上游项目以桌面程序为主；这个仓库新增 FastAPI、WebSocket、浏览器摄像头前端、自动安装脚本和完整的服务生命周期管理。
