@@ -26,6 +26,26 @@
 
 摄像头始终由访问者的浏览器调用。模型可以运行在同一台电脑，也可以运行在通过 SSH 隧道访问的私有 GPU 服务器。
 
+## 动态效果
+
+<p align="center">
+  <img src="./assets/readme/aiip.gif" width="100%" alt="Deep Live Cam Web AI 插画源脸实时换脸效果">
+  <br>
+  <sub>AI 插画源脸</sub>
+</p>
+
+<p align="center">
+  <img src="./assets/readme/dc.gif" width="100%" alt="Deep Live Cam Web 真人源脸实时换脸效果示例一">
+  <br>
+  <sub>真人源脸示例一</sub>
+</p>
+
+<p align="center">
+  <img src="./assets/readme/wbq.gif" width="100%" alt="Deep Live Cam Web 真人源脸实时换脸效果示例二">
+  <br>
+  <sub>真人源脸示例二</sub>
+</p>
+
 > [!IMPORTANT]
 > 这是单用户、本机或私有隧道体验服务。它没有登录、会话隔离和限流，请勿监听 `0.0.0.0` 后直接暴露到公网。
 
