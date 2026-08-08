@@ -13,12 +13,38 @@
 </p>
 
 <p align="center">
-  <img src="./assets/readme/web-ui.png" width="100%" alt="Deep Live Cam Web browser interface with source-face upload, camera controls and live output panel">
+  <a href="./assets/readme/deep-live-cam-web-wanzheng.mov">
+    <img src="./assets/readme/web-ui.png" width="100%" alt="Deep Live Cam Web browser interface with source-face upload, camera controls and live output panel">
+  </a>
+</p>
+
+<p align="center">
+  <a href="./assets/readme/deep-live-cam-web-wanzheng.mov"><strong>▶ 观看完整演示视频（1 分 59 秒）</strong></a>
 </p>
 
 这是基于 [hacksider/Deep-Live-Cam](https://github.com/hacksider/Deep-Live-Cam) 的浏览器实时体验版。上游项目以桌面程序为主；这个仓库新增 FastAPI、WebSocket、浏览器摄像头前端、自动安装脚本和完整的服务生命周期管理。
 
 摄像头始终由访问者的浏览器调用。模型可以运行在同一台电脑，也可以运行在通过 SSH 隧道访问的私有 GPU 服务器。
+
+## 动态效果
+
+<p align="center">
+  <img src="./assets/readme/aiip.gif" width="100%" alt="Deep Live Cam Web AI 插画源脸实时换脸效果">
+  <br>
+  <sub>AI 插画源脸</sub>
+</p>
+
+<p align="center">
+  <img src="./assets/readme/dc.gif" width="100%" alt="Deep Live Cam Web 真人源脸实时换脸效果示例一">
+  <br>
+  <sub>真人源脸示例一</sub>
+</p>
+
+<p align="center">
+  <img src="./assets/readme/wbq.gif" width="100%" alt="Deep Live Cam Web 真人源脸实时换脸效果示例二">
+  <br>
+  <sub>真人源脸示例二</sub>
+</p>
 
 > [!IMPORTANT]
 > 这是单用户、本机或私有隧道体验服务。它没有登录、会话隔离和限流，请勿监听 `0.0.0.0` 后直接暴露到公网。
